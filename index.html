@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BasketLab - Laboratorio de movimiento parabólico</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0e2137; --panel2:#132d49; --line:#284866;
+  --text:#eef8ff; --muted:#9ebbd0; --yellow:#ffd34d; --orange:#ff8a38;
+  --cyan:#46d9ff; --green:#50e39a; --red:#ff627d; --shadow:0 18px 45px #0008;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0,#19466d 0,#081523 38%,#040a12 100%);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}
+.app{max-width:1500px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,var(--yellow),var(--orange));display:grid;place-items:center;font-size:31px;box-shadow:0 10px 30px #ff9a2d55}
+h1{margin:0;font-size:clamp(22px,3vw,36px);line-height:1}.subtitle{margin-top:5px;color:var(--muted);font-size:13px}.tag{border:1px solid #3d698b;background:#0c2137;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;color:#c9efff}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(350px,.85fr);gap:12px}.card{background:linear-gradient(180deg,#10263ddd,#091827ee);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line);background:#0a1b2c}.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;color:#fff;background:#1a3a57;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}.btn.primary{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#172031}.btn.green{background:linear-gradient(135deg,#55e6a1,#119b62)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.spacer{flex:1}.helper{font-size:12px;color:#a8c6da}
+.gameWrap{position:relative;background:#9bddff;min-height:560px}#game{display:block;width:100%;height:clamp(560px,68vh,760px);touch-action:none}
+.hud{position:absolute;top:13px;left:13px;right:13px;display:grid;grid-template-columns:repeat(5,minmax(88px,1fr));gap:7px;pointer-events:none}.hudBox{background:#07192bdc;border:1px solid #4b7694;border-radius:12px;padding:8px 9px;backdrop-filter:blur(7px)}.hudBox span{display:block;color:#9fc2d8;font-size:9px;text-transform:uppercase;letter-spacing:.7px}.hudBox b{font-size:17px;color:#fff}.shotMessage{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);min-width:260px;max-width:480px;padding:17px 22px;text-align:center;background:#061627ed;border:2px solid var(--yellow);border-radius:18px;display:none;box-shadow:0 16px 50px #000a}.shotMessage strong{display:block;font-size:25px;color:var(--yellow);margin-bottom:5px}.shotMessage span{font-size:13px;color:#d9efff}
+.mission{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;background:#081929;border-top:1px solid var(--line)}.mission b{font-size:14px}.mission small{display:block;color:var(--muted);margin-top:3px}.stars{font-size:24px;color:var(--yellow);letter-spacing:3px;white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:12px}.section{padding:14px}.section h2{font-size:16px;margin:0 0 11px;display:flex;align-items:center;gap:8px}.field{margin-top:10px}.field:first-of-type{margin-top:0}.field label{display:flex;justify-content:space-between;color:#bad5e6;font-size:12px;font-weight:800;margin-bottom:6px}.field output{color:var(--yellow)}input[type=range]{width:100%;accent-color:var(--yellow)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.number{width:100%;border:1px solid #335875;background:#07192b;color:#fff;border-radius:10px;padding:9px 10px;outline:none}.number:focus{border-color:var(--cyan)}
+.tip{margin-top:10px;padding:10px;border-radius:11px;background:#071a2d;border-left:4px solid var(--cyan);font-size:12px;line-height:1.5;color:#cfeeff}.statusPill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 10px;border-radius:999px;background:#182f44;color:#d9efff;font-size:11px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#071827;border:1px solid #254661;border-radius:11px;padding:9px}.metric span{display:block;color:#8fb0c5;font-size:9px;text-transform:uppercase;letter-spacing:.6px}.metric b{font-size:15px}.formulaBox{margin-top:9px;padding:10px;border-radius:11px;background:#061727;border:1px solid #284a67}.formulaBox h3{font-size:12px;color:#bfeaff;margin:0 0 6px}.formula{font-family:Cambria,Georgia,serif;font-size:14px;line-height:1.58;color:#f3fbff;overflow-wrap:anywhere}.step{color:#9fc4da;font-size:11px;line-height:1.5;margin-top:5px}.good{color:var(--green)}.warn{color:var(--yellow)}
+.analysis{margin-top:12px}.graphs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.graphCard{background:#071827;border:1px solid #294965;border-radius:15px;padding:10px;min-width:0}.graphCard h2{font-size:15px;margin:0 0 3px}.graphCard p{margin:0 0 8px;color:#9dbbd0;font-size:11px;line-height:1.4}.graphCard canvas{display:block;width:100%;height:260px;background:#fff;border-radius:9px}.equationUnder{margin-top:8px;padding:8px;border-radius:8px;background:#0c2237;color:#dff6ff;font-family:Cambria,Georgia,serif;font-size:13px}
+.dataCard{margin-top:12px}.dataHead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.dataHead h2{margin:0;font-size:16px}.dataHead small{color:var(--muted)}.tableWrap{max-height:330px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #1d3a52;white-space:nowrap}th{position:sticky;top:0;background:#12304b;color:#dcf4ff}th:first-child,td:first-child{text-align:center}.empty{text-align:center!important;color:#8faec2;padding:25px!important}.footer{text-align:center;padding:13px;color:#708fa4;font-size:11px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}}
+@media(max-width:760px){.app{padding:7px}.tag,.helper{display:none}.side{display:flex}.hud{grid-template-columns:repeat(2,1fr);right:auto;max-width:310px}.hudBox:nth-child(5){display:none}.graphs{grid-template-columns:1fr}.graphCard canvas{height:230px}.gameWrap{min-height:520px}#game{height:590px}.mission{align-items:flex-start}.grid2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">🏀</div><div><h1>BasketLab</h1><div class="subtitle">Videojuego y laboratorio automático de movimiento parabólico</div></div></div>
+  <div class="tag">MRU horizontal + parábola vertical + gravedad experimental</div>
+</header>
+
+<main class="layout">
+  <section class="card">
+    <div class="toolbar">
+      <button class="btn primary" id="launchBtn">🏀 LANZAR</button>
+      <button class="btn" id="resetBtn">↻ Repetir tiro</button>
+      <button class="btn green" id="newChallengeBtn">🎯 Nueva cesta</button>
+      <div class="spacer"></div><span class="helper">Ajusta ángulo y velocidad. El seguimiento es automático.</span>
+    </div>
+    <div class="gameWrap">
+      <canvas id="game"></canvas>
+      <div class="hud">
+        <div class="hudBox"><span>Ángulo</span><b id="hudAngle">45°</b></div>
+        <div class="hudBox"><span>Velocidad inicial</span><b id="hudV0">11.0 m/s</b></div>
+        <div class="hudBox"><span>Tiempo</span><b id="hudTime">0.00 s</b></div>
+        <div class="hudBox"><span>Puntos rastreados</span><b id="hudPoints">0</b></div>
+        <div class="hudBox"><span>Canastas</span><b id="hudScore">0</b></div>
+      </div>
+      <div class="shotMessage" id="message"><strong id="messageTitle">¡CANASTA!</strong><span id="messageText">Se analizaron automáticamente todos los puntos.</span></div>
+    </div>
+    <div class="mission">
+      <div><b id="missionTitle">Reto: encesta el balón</b><small id="missionText">Cesta a 8.0 m y 3.05 m de altura.</small></div>
+      <div class="stars" id="stars">☆☆☆</div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card section">
+      <h2>🎮 Controles del lanzamiento</h2>
+      <div class="field"><label>Ángulo de tiro <output id="angleOut">45°</output></label><input id="angle" type="range" min="15" max="75" step="1" value="45"></div>
+      <div class="field"><label>Velocidad inicial <output id="speedOut">11.0 m/s</output></label><input id="speed" type="range" min="6" max="19" step="0.1" value="11"></div>
+      <div class="grid2">
+        <div class="field"><label>Altura de salida</label><input class="number" id="startHeight" type="number" min="0.5" max="3" step="0.05" value="1.80"></div>
+        <div class="field"><label>Gravedad real</label><input class="number" id="realGravity" type="number" min="1" max="20" step="0.01" value="9.81"></div>
+      </div>
+      <div class="tip"><b>Objetivo:</b> encesta. El sistema colocará un punto numerado cada 0.10 s, como un Tracker automático, sin marcar manualmente el video.</div>
+      <div class="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Listo para lanzar</span></div>
+    </section>
+
+    <section class="card section">
+      <h2>📐 Resultados experimentales</h2>
+      <div class="results">
+        <div class="metric"><span>Velocidad MRU Vx</span><b id="resultVx">—</b></div>
+        <div class="metric"><span>Velocidad vertical V₀y</span><b id="resultVy">—</b></div>
+        <div class="metric"><span>Velocidad total V₀</span><b id="resultV0">—</b></div>
+        <div class="metric"><span>Ángulo experimental</span><b id="resultAngle">—</b></div>
+        <div class="metric"><span>Gravedad experimental</span><b id="resultG">—</b></div>
+        <div class="metric"><span>Error de gravedad</span><b id="resultError">—</b></div>
+      </div>
+
+      <div class="formulaBox">
+        <h3>1. Movimiento horizontal: MRU</h3>
+        <div class="formula" id="formulaX">x(t) = x₀ + Vx·t</div>
+        <div class="step" id="stepX">La pendiente de la recta x–t será la velocidad horizontal.</div>
+      </div>
+      <div class="formulaBox">
+        <h3>2. Movimiento vertical: parábola</h3>
+        <div class="formula" id="formulaY">y(t) = y₀ + V₀y·t − ½g·t²</div>
+        <div class="step" id="stepY">El coeficiente de t² permitirá calcular la gravedad.</div>
+      </div>
+      <div class="formulaBox">
+        <h3>3. Cálculos finales</h3>
+        <div class="formula" id="formulaFinal">g = −2A &nbsp; | &nbsp; V₀ = √(Vx² + V₀y²)</div>
+        <div class="step" id="stepFinal">Después del tiro aparecerá la sustitución con los datos obtenidos.</div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<section class="analysis">
+  <div class="graphs">
+    <article class="card graphCard">
+      <h2>Gráfica 1: posición horizontal x vs. tiempo</h2>
+      <p>Debe formar una recta. Su pendiente representa la velocidad constante del MRU horizontal.</p>
+      <canvas id="graphX"></canvas>
+      <div class="equationUnder" id="graphEqX">Ecuación experimental: todavía sin datos.</div>
+    </article>
+    <article class="card graphCard">
+      <h2>Gráfica 2: posición vertical y vs. tiempo</h2>
+      <p>Debe formar una parábola. El coeficiente de t² permite hallar la gravedad experimental.</p>
+      <canvas id="graphY"></canvas>
+      <div class="equationUnder" id="graphEqY">Ecuación experimental: todavía sin datos.</div>
+    </article>
+  </div>
+</section>
+
+<section class="card dataCard">
+  <div class="dataHead"><div><h2>📍 Puntos autorrastreados</h2><small>Un registro cada 0.10 segundos</small></div><button class="btn" id="csvBtn" disabled>⬇ Descargar CSV</button></div>
+  <div class="tableWrap"><table><thead><tr><th>Punto</th><th>t (s)</th><th>x (m)</th><th>y (m)</th></tr></thead><tbody id="dataBody"><tr><td colspan="4" class="empty">Realiza un lanzamiento para generar los datos.</td></tr></tbody></table></div>
+</section>
+<div class="footer">Aplicación educativa en un solo archivo HTML · Funciona sin internet.</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+const gx = $('graphX'), gy = $('graphY');
+const gctxX = gx.getContext('2d'), gctxY = gy.getContext('2d');
+const rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+const state = {
+  angle:45, speed:11, y0:1.8, gravity:9.81,
+  hoopX:8, hoopY:3.05, hoopWidth:0.9,
+  ball:{x:0,y:1.8,vx:0,vy:0,r:0.12},
+  running:false, finished:false, scored:false,
+  time:0, lastFrame:0, accumulator:0, sampleAccumulator:0,
+  points:[], trail:[], baskets:0, stars:0,
+  view:{maxX:12,maxY:7,scale:1,originX:60,originY:500}
+};
+
+function readControls(){
+  state.angle = +$('angle').value;
+  state.speed = +$('speed').value;
+  state.y0 = clamp(+$('startHeight').value || 1.8,0.5,3);
+  state.gravity = clamp(+$('realGravity').value || 9.81,1,20);
+  $('angleOut').textContent = state.angle.toFixed(0)+'°';
+  $('speedOut').textContent = state.speed.toFixed(1)+' m/s';
+  $('hudAngle').textContent = state.angle.toFixed(0)+'°';
+  $('hudV0').textContent = state.speed.toFixed(1)+' m/s';
+  updateView();
+}
+
+function theoreticalRange(){
+  const a=rad(state.angle), vx=state.speed*Math.cos(a), vy=state.speed*Math.sin(a);
+  const tf=(vy+Math.sqrt(vy*vy+2*state.gravity*state.y0))/state.gravity;
+  return vx*tf;
+}
+
+function updateView(){
+  const rect=canvas.getBoundingClientRect();
+  const maxX=Math.max(11.5,state.hoopX+2.2,theoreticalRange()+1.2);
+  const a=rad(state.angle), vy=state.speed*Math.sin(a);
+  const peak=state.y0+vy*vy/(2*state.gravity);
+  const maxY=Math.max(6.1,peak+1.3,state.hoopY+1.7);
+  state.view.maxX=maxX; state.view.maxY=maxY;
+  state.view.originX=58; state.view.originY=rect.height-48;
+  state.view.scale=Math.min((rect.width-82)/maxX,(rect.height-84)/maxY);
+}
+const sx=x=>state.view.originX+x*state.view.scale;
+const sy=y=>state.view.originY-y*state.view.scale;
+
+function resizeCanvas(c,context,height){
+  const dpr=Math.min(devicePixelRatio||1,2), r=c.getBoundingClientRect();
+  c.width=Math.round(r.width*dpr); c.height=Math.round(height*dpr);
+  context.setTransform(dpr,0,0,dpr,0,0);
+}
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,2), r=canvas.getBoundingClientRect();
+  canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  resizeCanvas(gx,gctxX,260); resizeCanvas(gy,gctxY,260);
+  updateView(); drawGame(); drawGraphs();
+}
+
+function setStatus(text,color){$('statusText').textContent=text;$('statusDot').style.background=color}
+function showMessage(title,text){$('messageTitle').textContent=title;$('messageText').textContent=text;$('message').style.display='block';setTimeout(()=>{$('message').style.display='none'},2800)}
+function hideMessage(){$('message').style.display='none'}
+
+function clearAnalysis(){
+  ['resultVx','resultVy','resultV0','resultAngle','resultG','resultError'].forEach(id=>$(id).textContent='—');
+  $('formulaX').innerHTML='x(t) = x₀ + Vx·t';
+  $('stepX').textContent='La pendiente de la recta x–t será la velocidad horizontal.';
+  $('formulaY').innerHTML='y(t) = y₀ + V₀y·t − ½g·t²';
+  $('stepY').textContent='El coeficiente de t² permitirá calcular la gravedad.';
+  $('formulaFinal').innerHTML='g = −2A &nbsp; | &nbsp; V₀ = √(Vx² + V₀y²)';
+  $('stepFinal').textContent='Después del tiro aparecerá la sustitución con los datos obtenidos.';
+  $('graphEqX').textContent='Ecuación experimental: todavía sin datos.';
+  $('graphEqY').textContent='Ecuación experimental: todavía sin datos.';
+  $('csvBtn').disabled=true;
+}
+
+function resetShot(){
+  readControls();
+  state.running=false; state.finished=false; state.scored=false; state.time=0; state.lastFrame=0; state.accumulator=0; state.sampleAccumulator=0;
+  state.points=[]; state.trail=[]; state.stars=0;
+  state.ball={x:0,y:state.y0,vx:0,vy:0,r:0.12};
+  $('hudTime').textContent='0.00 s'; $('hudPoints').textContent='0'; $('stars').textContent='☆☆☆';
+  setStatus('Listo para lanzar','var(--yellow)'); hideMessage(); clearAnalysis(); renderTable(); drawGraphs(); drawGame();
+}
+
+function newChallenge(){
+  const distances=[6.5,7.2,8.0,8.8,9.5,10.2];
+  state.hoopX=distances[Math.floor(Math.random()*distances.length)];
+  state.hoopY=Math.random()<0.85?3.05:+(2.7+Math.random()*0.7).toFixed(2);
+  $('missionText').textContent=`Cesta a ${state.hoopX.toFixed(1)} m y ${state.hoopY.toFixed(2)} m de altura.`;
+  resetShot();
+}
+
+function launch(){
+  if(state.running) return;
+  resetShot();
+  const a=rad(state.angle);
+  state.ball.vx=state.speed*Math.cos(a);
+  state.ball.vy=state.speed*Math.sin(a);
+  state.running=true; state.finished=false; state.lastFrame=performance.now();
+  addSample(true);
+  setStatus('Balón en movimiento','var(--cyan)');
+  requestAnimationFrame(loop);
+}
+
+function loop(ts){
+  if(!state.running) return;
+  const dt=Math.min(0.035,(ts-state.lastFrame)/1000||0); state.lastFrame=ts; state.accumulator+=dt;
+  const fixed=1/240;
+  while(state.accumulator>=fixed){simulate(fixed);state.accumulator-=fixed}
+  drawGame(); updateHud();
+  if(state.running) requestAnimationFrame(loop);
+}
+
+function simulate(dt){
+  const b=state.ball;
+  const prevX=b.x, prevY=b.y;
+  b.x+=b.vx*dt;
+  b.y+=b.vy*dt;
+  b.vy-=state.gravity*dt;
+  state.time+=dt; state.sampleAccumulator+=dt;
+  if(state.trail.length===0 || state.time-state.trail[state.trail.length-1].t>=0.025) state.trail.push({t:state.time,x:b.x,y:b.y});
+  while(state.sampleAccumulator>=0.10){state.sampleAccumulator-=0.10;addSample(false)}
+
+  const rimY=state.hoopY;
+  const crossedDown=prevY>rimY && b.y<=rimY && b.vy<0;
+  const withinRim=b.x>state.hoopX-state.hoopWidth/2+0.10 && b.x<state.hoopX+state.hoopWidth/2-0.10;
+  if(!state.scored && crossedDown && withinRim){
+    state.scored=true; state.baskets++; state.stars=3;
+    $('hudScore').textContent=state.baskets; $('stars').textContent='★★★';
+    showMessage('¡CANASTA!','El sistema está completando el autotrackeo y generará las dos gráficas.');
+  }
+
+  const far=b.x>state.view.maxX+1;
+  if(b.y<=0 || far || state.time>8){
+    if(b.y<0)b.y=0;
+    state.running=false; state.finished=true; addSample(false,true);
+    if(!state.scored){
+      const near=Math.abs(b.x-state.hoopX)<1.3;
+      state.stars=near?2:1; $('stars').textContent=near?'★★☆':'★☆☆';
+      showMessage(near?'¡Casi!':'Tiro finalizado',b.x<state.hoopX?'Prueba aumentando la velocidad o el ángulo.':'Prueba reduciendo la velocidad o el ángulo.');
+    }
+    setStatus('Análisis completado','var(--green)');
+    analyze(); renderTable(); drawGraphs(); drawGame();
+  }
+}
+
+function addSample(initial=false,force=false){
+  const b=state.ball;
+  if(!force && state.points.length && Math.abs(state.time-state.points[state.points.length-1].t)<0.045) return;
+  state.points.push({t:initial?0:state.time,x:initial?0:b.x,y:initial?state.y0:Math.max(0,b.y)});
+  $('hudPoints').textContent=state.points.length;
+}
+
+function updateHud(){
+  $('hudTime').textContent=state.time.toFixed(2)+' s';
+  $('hudPoints').textContent=state.points.length;
+}
+
+function drawGame(){
+  const w=canvas.getBoundingClientRect().width,h=canvas.getBoundingClientRect().height;
+  const sky=ctx.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#72cfff');sky.addColorStop(1,'#e8f9ff');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  drawClouds(w); drawGrid(w,h); drawCourt(w,h); drawPlayer(); drawHoop(); drawTrail(); drawBall(); drawAimGuide();
+}
+function drawClouds(w){ctx.save();ctx.globalAlpha=.45;ctx.fillStyle='#fff';for(let i=0;i<5;i++){const x=(80+i*260)%Math.max(w,500),y=70+(i%2)*75;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.arc(x+25,y-9,30,0,7);ctx.arc(x+57,y,22,0,7);ctx.fill()}ctx.restore()}
+function drawGrid(w,h){
+  const ox=state.view.originX,oy=state.view.originY,s=state.view.scale;
+  ctx.save();ctx.strokeStyle='#1c60851c';ctx.lineWidth=1;
+  for(let x=0;x<=state.view.maxX;x++){ctx.beginPath();ctx.moveTo(sx(x),20);ctx.lineTo(sx(x),oy);ctx.stroke()}
+  for(let y=0;y<=state.view.maxY;y++){ctx.beginPath();ctx.moveTo(ox,sy(y));ctx.lineTo(w-18,sy(y));ctx.stroke()}
+  ctx.strokeStyle='#123e5d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ox,18);ctx.lineTo(ox,oy);ctx.lineTo(w-15,oy);ctx.stroke();
+  ctx.fillStyle='#174661';ctx.font='11px Arial';ctx.textAlign='center';
+  for(let x=0;x<=Math.floor(state.view.maxX);x+=2)ctx.fillText(x+' m',sx(x),oy+18);
+  ctx.textAlign='right';for(let y=1;y<=Math.floor(state.view.maxY);y++)ctx.fillText(y+' m',ox-8,sy(y)+4);
+  ctx.restore();
+}
+function drawCourt(w,h){
+  const oy=state.view.originY;ctx.fillStyle='#d88a43';ctx.fillRect(0,oy,w,h-oy);ctx.fillStyle='#be6f34';ctx.fillRect(0,oy+13,w,h-oy-13);
+  ctx.strokeStyle='#fff9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx(state.hoopX-4),oy);ctx.lineTo(sx(state.hoopX+1.2),oy);ctx.stroke();
+}
+function drawPlayer(){
+  const x=sx(0),ground=state.view.originY;ctx.save();ctx.strokeStyle='#263b4c';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(x-15,sy(state.y0+0.58),12,0,7);ctx.fillStyle='#f0b27c';ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-15,sy(state.y0+0.45));ctx.lineTo(x-15,sy(.75));ctx.moveTo(x-15,sy(1.55));ctx.lineTo(x+2,sy(state.y0));ctx.moveTo(x-15,sy(1.55));ctx.lineTo(x-28,sy(1.25));ctx.moveTo(x-15,sy(.75));ctx.lineTo(x-30,ground);ctx.moveTo(x-15,sy(.75));ctx.lineTo(x+1,ground);ctx.stroke();
+  ctx.strokeStyle='#f15a3a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(x-15,sy(1.52));ctx.lineTo(x-15,sy(.85));ctx.stroke();ctx.restore();
+}
+function drawHoop(){
+  const x=sx(state.hoopX),y=sy(state.hoopY),scale=state.view.scale;
+  ctx.save();ctx.strokeStyle='#687888';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+state.hoopWidth*scale/2+18,state.view.originY);ctx.lineTo(x+state.hoopWidth*scale/2+18,y-56);ctx.stroke();
+  ctx.fillStyle='#eaf4fa';ctx.fillRect(x+state.hoopWidth*scale/2+10,y-82,11,62);
+  ctx.strokeStyle='#ff5b33';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-state.hoopWidth*scale/2,y);ctx.lineTo(x+state.hoopWidth*scale/2,y);ctx.stroke();
+  ctx.strokeStyle='#ffffffcc';ctx.lineWidth=1.5;const left=x-state.hoopWidth*scale/2,right=x+state.hoopWidth*scale/2;
+  for(let i=0;i<=6;i++){const px=left+(right-left)*i/6;ctx.beginPath();ctx.moveTo(px,y+2);ctx.lineTo(x+(px-x)*.55,y+42);ctx.stroke()}
+  for(let j=1;j<=3;j++){ctx.beginPath();ctx.moveTo(left+(right-left)*j/8,y+12*j);ctx.lineTo(right-(right-left)*j/8,y+12*j);ctx.stroke()}
+  ctx.fillStyle='#173c55';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(`${state.hoopX.toFixed(1)} m`,x,y+67);ctx.restore();
+}
+function drawTrail(){
+  ctx.save();
+  ctx.strokeStyle='#ff8a384f';ctx.lineWidth=3;ctx.beginPath();state.trail.forEach((p,i)=>{const X=sx(p.x),Y=sy(p.y);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();
+  state.points.forEach((p,i)=>{const X=sx(p.x),Y=sy(p.y);ctx.beginPath();ctx.arc(X,Y,4.5,0,7);ctx.fillStyle=i===0?'#2e7dff':'#ff3d68';ctx.fill();ctx.fillStyle='#082034';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(String(i),X,Y-8)});ctx.restore();
+}
+function drawBall(){
+  const b=state.ball,x=sx(b.x),y=sy(b.y),r=Math.max(10,b.r*state.view.scale);ctx.save();ctx.translate(x,y);ctx.rotate(state.time*5);ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle='#f47b20';ctx.fill();ctx.strokeStyle='#3d2618';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(-r,0);ctx.quadraticCurveTo(0,-r*.55,r,0);ctx.moveTo(-r,0);ctx.quadraticCurveTo(0,r*.55,r,0);ctx.moveTo(0,-r);ctx.quadraticCurveTo(-r*.35,0,0,r);ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.35,0,0,r);ctx.stroke();ctx.restore();
+}
+function drawAimGuide(){
+  if(state.running||state.points.length)return;
+  const a=rad(state.angle),x=sx(0),y=sy(state.y0),len=Math.min(120,state.speed*7);
+  ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#173d5ccc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*len,y-Math.sin(a)*len);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#173d5c';ctx.font='bold 12px Arial';ctx.fillText(state.angle.toFixed(0)+'°',x+35,y-18);ctx.restore();
+}
+
+function linearRegression(data){
+  const n=data.length;let st=0,sxv=0,stt=0,stx=0;
+  data.forEach(p=>{st+=p.t;sxv+=p.x;stt+=p.t*p.t;stx+=p.t*p.x});
+  const den=n*stt-st*st;const m=(n*stx-st*sxv)/den;const b=(sxv-m*st)/n;return {m,b};
+}
+function solve3(A,b){
+  const M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<3;i++){
+    let pivot=i;for(let r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[pivot][i]))pivot=r;
+    [M[i],M[pivot]]=[M[pivot],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return [0,0,0];
+    for(let c=i;c<4;c++)M[i][c]/=d;
+    for(let r=0;r<3;r++)if(r!==i){const f=M[r][i];for(let c=i;c<4;c++)M[r][c]-=f*M[i][c]}
+  }
+  return [M[0][3],M[1][3],M[2][3]];
+}
+function quadraticRegression(data){
+  let n=data.length,s1=0,s2=0,s3=0,s4=0,sy=0,sty=0,st2y=0;
+  data.forEach(p=>{const t=p.t,t2=t*t;s1+=t;s2+=t2;s3+=t2*t;s4+=t2*t2;sy+=p.y;sty+=t*p.y;st2y+=t2*p.y});
+  const [C,B,A]=solve3([[n,s1,s2],[s1,s2,s3],[s2,s3,s4]],[sy,sty,st2y]);
+  return {A,B,C};
+}
+function fmtSigned(v,d=3){return (v>=0?'+ ':'− ')+Math.abs(v).toFixed(d)}
+
+function analyze(){
+  if(state.points.length<5)return;
+  const usable=state.points.filter(p=>p.y>=0);
+  const line=linearRegression(usable); const quad=quadraticRegression(usable);
+  const vx=line.m, v0y=quad.B, gExp=-2*quad.A, v0=Math.hypot(vx,v0y), angle=deg(Math.atan2(v0y,vx));
+  const err=Math.abs(gExp-state.gravity)/state.gravity*100;
+  $('resultVx').textContent=vx.toFixed(3)+' m/s'; $('resultVy').textContent=v0y.toFixed(3)+' m/s'; $('resultV0').textContent=v0.toFixed(3)+' m/s';
+  $('resultAngle').textContent=angle.toFixed(2)+'°'; $('resultG').textContent=gExp.toFixed(3)+' m/s²'; $('resultError').textContent=err.toFixed(2)+' %';
+
+  $('formulaX').innerHTML=`x(t) = ${line.b.toFixed(3)} ${fmtSigned(vx)}t`;
+  $('stepX').innerHTML=`Pendiente: Vx = Δx/Δt = <b class="good">${vx.toFixed(3)} m/s</b>. Como la gráfica es recta, Vx permanece constante.`;
+  $('formulaY').innerHTML=`y(t) = ${quad.A.toFixed(3)}t² ${fmtSigned(quad.B)}t ${fmtSigned(quad.C)}`;
+  $('stepY').innerHTML=`Comparando con y = y₀ + V₀y·t − ½g·t²: &nbsp; A = ${quad.A.toFixed(3)}, B = ${quad.B.toFixed(3)}, C = ${quad.C.toFixed(3)}.`;
+  $('formulaFinal').innerHTML=`g = −2A = −2(${quad.A.toFixed(3)}) = <b>${gExp.toFixed(3)} m/s²</b><br>V₀ = √(Vx² + V₀y²) = √(${vx.toFixed(3)}² + ${v0y.toFixed(3)}²) = <b>${v0.toFixed(3)} m/s</b>`;
+  $('stepFinal').innerHTML=`Ángulo experimental: θ = tan⁻¹(V₀y/Vx) = ${angle.toFixed(2)}°. Error respecto a g real (${state.gravity.toFixed(2)} m/s²): <b class="${err<2?'good':'warn'}">${err.toFixed(2)} %</b>.`;
+  $('graphEqX').textContent=`Ajuste lineal: x(t) = ${line.b.toFixed(3)} ${fmtSigned(vx)}t   →   Vx = ${vx.toFixed(3)} m/s`;
+  $('graphEqY').textContent=`Ajuste cuadrático: y(t) = ${quad.A.toFixed(3)}t² ${fmtSigned(quad.B)}t ${fmtSigned(quad.C)}   →   g = ${gExp.toFixed(3)} m/s²`;
+  state.analysis={line,quad,vx,v0y,gExp,v0,angle,err}; $('csvBtn').disabled=false;
+}
+
+function drawGraphs(){
+  drawGraph(gctxX,gx,'x'); drawGraph(gctxY,gy,'y');
+}
+function drawGraph(gc,c,type){
+  const w=c.getBoundingClientRect().width,h=260;gc.clearRect(0,0,w,h);gc.fillStyle='#fff';gc.fillRect(0,0,w,h);
+  const pad={l:52,r:18,t:18,b:42}; const pts=state.points;
+  if(pts.length<2){drawEmptyGraph(gc,w,h,pad,type);return}
+  const tMax=Math.max(...pts.map(p=>p.t),.5);const vals=pts.map(p=>type==='x'?p.x:p.y);let minV=type==='x'?0:Math.min(0,...vals),maxV=Math.max(...vals,1);maxV*=1.12;
+  const X=t=>pad.l+t/tMax*(w-pad.l-pad.r),Y=v=>h-pad.b-(v-minV)/(maxV-minV)*(h-pad.t-pad.b);
+  gc.strokeStyle='#d9e2e8';gc.lineWidth=1;gc.fillStyle='#48606f';gc.font='10px Arial';
+  for(let i=0;i<=5;i++){const t=tMax*i/5,x=X(t);gc.beginPath();gc.moveTo(x,pad.t);gc.lineTo(x,h-pad.b);gc.stroke();gc.textAlign='center';gc.fillText(t.toFixed(1),x,h-pad.b+16)}
+  for(let i=0;i<=5;i++){const v=minV+(maxV-minV)*i/5,y=Y(v);gc.beginPath();gc.moveTo(pad.l,y);gc.lineTo(w-pad.r,y);gc.stroke();gc.textAlign='right';gc.fillText(v.toFixed(1),pad.l-7,y+3)}
+  gc.strokeStyle='#233c4c';gc.lineWidth=2;gc.beginPath();gc.moveTo(pad.l,pad.t);gc.lineTo(pad.l,h-pad.b);gc.lineTo(w-pad.r,h-pad.b);gc.stroke();
+  gc.fillStyle='#173c50';gc.font='bold 11px Arial';gc.textAlign='center';gc.fillText('Tiempo, t (s)',(pad.l+w-pad.r)/2,h-9);gc.save();gc.translate(14,(pad.t+h-pad.b)/2);gc.rotate(-Math.PI/2);gc.fillText(type==='x'?'Posición horizontal, x (m)':'Posición vertical, y (m)',0,0);gc.restore();
+  if(state.analysis){
+    gc.strokeStyle=type==='x'?'#1479c9':'#e44770';gc.lineWidth=2.5;gc.beginPath();
+    for(let i=0;i<=100;i++){const t=tMax*i/100;const v=type==='x'?state.analysis.line.b+state.analysis.line.m*t:state.analysis.quad.A*t*t+state.analysis.quad.B*t+state.analysis.quad.C;const xx=X(t),yy=Y(v);i?gc.lineTo(xx,yy):gc.moveTo(xx,yy)}gc.stroke();
+  }
+  gc.fillStyle=type==='x'?'#1479c9':'#e44770';pts.forEach((p,i)=>{const v=type==='x'?p.x:p.y;gc.beginPath();gc.arc(X(p.t),Y(v),3.5,0,7);gc.fill();if(i%2===0){gc.fillStyle='#263f4e';gc.font='9px Arial';gc.fillText(String(i),X(p.t),Y(v)-7);gc.fillStyle=type==='x'?'#1479c9':'#e44770'}});
+}
+function drawEmptyGraph(gc,w,h,pad,type){
+  gc.strokeStyle='#2d4656';gc.lineWidth=2;gc.beginPath();gc.moveTo(pad.l,pad.t);gc.lineTo(pad.l,h-pad.b);gc.lineTo(w-pad.r,h-pad.b);gc.stroke();gc.fillStyle='#8297a5';gc.font='13px Arial';gc.textAlign='center';gc.fillText('La gráfica aparecerá después del lanzamiento.',w/2,h/2);gc.font='bold 11px Arial';gc.fillStyle='#173c50';gc.fillText('Tiempo, t (s)',w/2,h-10);gc.save();gc.translate(15,h/2);gc.rotate(-Math.PI/2);gc.fillText(type==='x'?'x (m)':'y (m)',0,0);gc.restore();
+}
+
+function renderTable(){
+  if(!state.points.length){$('dataBody').innerHTML='<tr><td colspan="4" class="empty">Realiza un lanzamiento para generar los datos.</td></tr>';return}
+  $('dataBody').innerHTML=state.points.map((p,i)=>`<tr><td>${i}</td><td>${p.t.toFixed(2)}</td><td>${p.x.toFixed(3)}</td><td>${p.y.toFixed(3)}</td></tr>`).join('');
+}
+function downloadCSV(){
+  if(!state.points.length)return;
+  const rows=['Punto,t(s),x(m),y(m)',...state.points.map((p,i)=>`${i},${p.t.toFixed(4)},${p.x.toFixed(4)},${p.y.toFixed(4)}`)];
+  if(state.analysis){rows.push('',`Vx(m/s),${state.analysis.vx.toFixed(5)}`,`V0y(m/s),${state.analysis.v0y.toFixed(5)}`,`V0(m/s),${state.analysis.v0.toFixed(5)}`,`Angulo(grados),${state.analysis.angle.toFixed(5)}`,`g experimental(m/s2),${state.analysis.gExp.toFixed(5)}`,`Error(%),${state.analysis.err.toFixed(5)}`)}
+  const blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='basketlab_datos.csv';a.click();URL.revokeObjectURL(url);
+}
+
+$('angle').addEventListener('input',()=>{readControls();if(!state.running){state.ball.y=state.y0;drawGame()}});
+$('speed').addEventListener('input',()=>{readControls();if(!state.running)drawGame()});
+$('startHeight').addEventListener('change',resetShot);$('realGravity').addEventListener('change',resetShot);
+$('launchBtn').addEventListener('click',launch);$('resetBtn').addEventListener('click',resetShot);$('newChallengeBtn').addEventListener('click',newChallenge);$('csvBtn').addEventListener('click',downloadCSV);
+window.addEventListener('resize',resize);
+readControls();$('missionText').textContent=`Cesta a ${state.hoopX.toFixed(1)} m y ${state.hoopY.toFixed(2)} m de altura.`;resetShot();resize();
+})();
+</script>
+</body>
+</html>
